@@ -35,5 +35,5 @@ Properties
 | group | string | No  | Group to run this application in. Default is `root`. |
 | workingDirectory | string | No  | Directory to set as the current working directory of the application. Default is `/`. |
 | directories | string array | No  | When an application is running in a chroot, also map these directories into the chroot with read/write privileges. |
-| permissions | string array | No  | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results. |
+| permissions | string array | No  | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
 | environment | string | No  | Extra environment variables to set before running the application. |
