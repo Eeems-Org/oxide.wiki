@@ -17,6 +17,11 @@ Oxide application registration files are used to indicate to the Oxide system se
   "workingDirectory": "/home/root",
   "environment": {
     "QDBUS_DEBUG": "1"
+  },
+  "events": {
+    "resume": "touch /tmp/.sample-running",
+    "pause": "rm /tmp/.sample-running",
+    "stop": "rm /tmp/.sample-running"
   }
 }
 ```
@@ -37,3 +42,4 @@ Properties
 | directories | string array | No  | When an application is running in a chroot, also map these directories into the chroot with read/write privileges. |
 | permissions | string array | No  | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
 | environment | string | No  | Extra environment variables to set before running the application. |
+| events | string map | No  | Custom commands to run on an event.<ul><li>`"resume"`: Run when the application is resumed</li><li>`"pause"`: Run when the application is paused</li><li>`"stop"`: Run when the application is stopped</li></ul> |
