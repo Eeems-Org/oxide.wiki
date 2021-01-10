@@ -24,14 +24,14 @@ Properties
 ----------
 * bin (string, required): The path to the application. If this file doesn't exist, the application will not be registered.
 * type (string, required): The type of application this is.
-** `"background"`: This application runs in the background and does not display anything on the screen.
-** `"foreground"`: This application runs in the foreground and must be paused when it's not the active application.
-** `"backgroundable"`: This application runs in both the foreground and the background and supports being notified with `SIGUSR1` and `SIGUSR2` when being swapped between the two states by the user.
+   * `"background"`: This application runs in the background and does not display anything on the screen.
+   * `"foreground"`: This application runs in the foreground and must be paused when it's not the active application.
+   * `"backgroundable"`: This application runs in both the foreground and the background and supports being notified with `SIGUSR1` and `SIGUSR2` when being swapped between the two states by the user.
 * flags (string array, optional): An array of flags for the application
-** `"hidden"`: Do not display this application to the user.
-** `"autoStart"`: Start this application automatically when tarnish starts up. Should only be used on applications with a type of `"backgroundable"` or `"background"`.
-** `"chroot"`: Run this application in a chroot.
-** `"system"`: This is a system application and cannot be removed by the user. This is set by default as applications using an application registration file are intended to be removed by a package manager.
+   * `"hidden"`: Do not display this application to the user.
+   * `"autoStart"`: Start this application automatically when tarnish starts up. Should only be used on applications with a type of `"backgroundable"` or `"background"`.
+   * `"chroot"`: Run this application in a chroot.
+   * `"system"`: This is a system application and cannot be removed by the user. This is set by default as applications using an application registration file are intended to be removed by a package manager.
 * displayName (string, optional): The human readable name to display to the user.
 * desription (string, optional): Description of the app meant to be displayed to the user.
 * icon (string, optional): Path to an image file to use as the icon for this application.
