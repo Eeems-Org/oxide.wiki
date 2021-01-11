@@ -22,15 +22,15 @@ General API
 
 The general API is the main entrypoint into the rest of the API. It is unavailable for scripting through `rot`, as `rot` abstracts all usage of the API away.
 
-| Name           | Specification                                               | Description                                                  |
-| -------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| tarnishPid     | `INT32` property (read)                                     | The PID of the system service. This is useful if you need to ack `SIGUSR1` or `SIGUSR2` signals. |
-| apiAvailable   | signal<br/>   (out) api `OBJECT_PATH`                       | Signal sent when an API has been successfully requested by something. |
-| apiUnavailable | signal<br/>   (out) api `OBJECT_PATH`                       | Signal sent when an API is no longer available.<br/>This can happen for one of the following reasons:<br/>  1. All applications that have requested the API have released it (or exited).<br/>  2. Tarnish is shutting down and releasing all the APIs manually<br/> |
-| aboutToQuit    | signal                                                      | Signal sent when tarnish is about to exit. This allows background applications to gracefully exit. |
-| requestAPI     | method<br/>   (in) name `STRING`<br/>   (out) `OBJECT_PATH` | Request access to an API.<br/>Refused requests will return an `OBJECT_PATH` of `/`.<br/>Successful requests will return the `OBJECT_PATH` to the D-Bus interface for the API. |
-| releaseAPI     | method<br/>   (in) name `STRING`                            | Release your request for access to an API. <br/>This allows Tarnish to unregister the API if nothing is using it. |
-| APIs           | method<br/>   (out) `ARRAY{STRING OBJECT_PATH}`             | Request the list of available APIs on the system.            |
+| Name           | Specification                                             | Description                                                  |
+| -------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
+| tarnishPid     | `INT32` property (read)                                   | The PID of the system service. This is useful if you need to ack `SIGUSR1` or `SIGUSR2` signals. |
+| apiAvailable   | signal<br/>- (out) api `OBJECT_PATH`                      | Signal sent when an API has been successfully requested by something. |
+| apiUnavailable | signal<br/>- (out) api `OBJECT_PATH`                      | Signal sent when an API is no longer available.<br/>This can happen for one of the following reasons:<br/>  1. All applications that have requested the API have released it (or exited).<br/>  2. Tarnish is shutting down and releasing all the APIs manually<br/> |
+| aboutToQuit    | signal                                                    | Signal sent when tarnish is about to exit. This allows background applications to gracefully exit. |
+| requestAPI     | method<br/>- (in) name `STRING`<br/>- (out) `OBJECT_PATH` | Request access to an API.<br/>Refused requests will return an `OBJECT_PATH` of `/`.<br/>Successful requests will return the `OBJECT_PATH` to the D-Bus interface for the API. |
+| releaseAPI     | method<br/>- (in) name `STRING`                           | Release your request for access to an API. <br/>This allows Tarnish to unregister the API if nothing is using it. |
+| APIs           | method<br/>- (out) `ARRAY{STRING OBJECT_PATH}`            | Request the list of available APIs on the system.            |
 
 ### Example Usage:
 
@@ -75,21 +75,21 @@ int main(int argc, char* argv[]){
 | currentApplication      | `OBJECT_PATH` property (read)                                |             |
 | runningApplications     | `ARRAY{STRING OBJECT_PATH}` property (read)                  |             |
 | pausedApplications      | `ARRAY{STRING OBJECT_PATH}` property (read)                  |             |
-| applicationRegistered   | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationLaunched     | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationUnregistered | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationPaused       | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationResumed      | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationSignaled     | signal<br/>  (out) `OBJECT_PATH`                             |             |
-| applicationExited       | signal<br/>  (out) `OBJECT_PATH`<br/>  (out) `INT32`         |             |
+| applicationRegistered   | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationLaunched     | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationUnregistered | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationPaused       | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationResumed      | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationSignaled     | signal<br/>- (out) `OBJECT_PATH`                             |             |
+| applicationExited       | signal<br/>- (out) `OBJECT_PATH`<br/>- (out) `INT32`         |             |
 | openDefaultApplication  | method                                                       |             |
 | openTaskManager         | method                                                       |             |
 | openLockScreen          | method                                                       |             |
-| registerApplication     | method<br/>   (in) properties `ARRAY{STRING VARIANT}`<br/>   (out) `OBJECT_PATH` |             |
-| unregisterApplication   | method<br/>   (in) path `OBJECT_PATH`                        |             |
+| registerApplication     | method<br/>-  (in) properties `ARRAY{STRING VARIANT}`<br/>-  (out) `OBJECT_PATH` |             |
+| unregisterApplication   | method<br/>-  (in) path `OBJECT_PATH`                        |             |
 | reload                  | method                                                       |             |
-| getApplicationPath      | method<br/>  (in) name `STRING`<br/>  (out) `OBJECT_PATH`    |             |
-| previousApplication     | method<br/>  (out) `BOOLEAN`                                 |             |
+| getApplicationPath      | method<br/>- (in) name `STRING`<br/>- (out) `OBJECT_PATH`    |             |
+| previousApplication     | method<br/>- (out) `BOOLEAN`                                 |             |
 
 #### Example Usage
 
@@ -158,23 +158,23 @@ rot apps get runningApplications | jq 'keys'
 | paused                  | signal                                                 |             |
 | resumed                 | signal                                                 |             |
 | unregistered            | signal                                                 |             |
-| exited                  | signal<br />  (out) `INT32`                            |             |
-| permissionsChanged      | signal<br />  (out) `ARRAY{STRING}`                    |             |
-| displayNameChanged      | signal<br />  (out) `STRING`                           |             |
-| onPauseChanged          | signal<br />  (out) `STRING`                           |             |
-| onResumeChanged         | signal<br />  (out) `STRING`                           |             |
-| onStopChanged           | signal<br />  (out) `STRING`                           |             |
-| autoStartChanged        | signal<br />  (out) `BOOLEAN`                          |             |
-| iconChanged             | signal<br />  (out) `STRING`                           |             |
-| environmentChanged      | signal<br />  (out) `ARRAY{STRING}`                    |             |
-| workingDirectoryChanged | signal<br />  (out) `STRING`                           |             |
-| directoriesChanged      | signal<br />  (out) `ARRAY{STRING}`                    |             |
+| exited                  | signal<br />- (out) `INT32`                            |             |
+| permissionsChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
+| displayNameChanged      | signal<br />- (out) `STRING`                           |             |
+| onPauseChanged          | signal<br />- (out) `STRING`                           |             |
+| onResumeChanged         | signal<br />- (out) `STRING`                           |             |
+| onStopChanged           | signal<br />- (out) `STRING`                           |             |
+| autoStartChanged        | signal<br />- (out) `BOOLEAN`                          |             |
+| iconChanged             | signal<br />- (out) `STRING`                           |             |
+| environmentChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
+| workingDirectoryChanged | signal<br />- (out) `STRING`                           |             |
+| directoriesChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
 | launch                  | method                                                 |             |
 | pause                   | method                                                 |             |
 | resume                  | method                                                 |             |
 | stop                    | method                                                 |             |
 | unregister              | method                                                 |             |
-| setEnvironment          | method<br />  (in) environment `ARRAY{STRING VARIANT}` |             |
+| setEnvironment          | method<br />- (in) environment `ARRAY{STRING VARIANT}` |             |
 
 
 
