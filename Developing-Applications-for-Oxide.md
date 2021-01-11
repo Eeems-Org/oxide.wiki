@@ -66,30 +66,29 @@ int main(int argc, char* argv[]){
 
 
 
-| Name                    | Specification                                                | Description |
-| ----------------------- | ------------------------------------------------------------ | ----------- |
-| startupApplication      | `OBJECT_PATH` property (read/write)                          |             |
-| lockscreenApplication   | `OBJECT_PATH` property (read/write)                          |             |
-| applications            | `ARRAY{STRING OBJECT_PATH}` property (read)                  |             |
-| previousApplications    | `ARRAY{STRING}` property (read)                              |             |
-| currentApplication      | `OBJECT_PATH` property (read)                                |             |
-| runningApplications     | `ARRAY{STRING OBJECT_PATH}` property (read)                  |             |
-| pausedApplications      | `ARRAY{STRING OBJECT_PATH}` property (read)                  |             |
-| applicationRegistered   | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationLaunched     | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationUnregistered | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationPaused       | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationResumed      | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationSignaled     | signal<br/>- (out) `OBJECT_PATH`                             |             |
-| applicationExited       | signal<br/>- (out) `OBJECT_PATH`<br/>- (out) `INT32`         |             |
-| openDefaultApplication  | method                                                       |             |
-| openTaskManager         | method                                                       |             |
-| openLockScreen          | method                                                       |             |
-| registerApplication     | method<br/>-  (in) properties `ARRAY{STRING VARIANT}`<br/>-  (out) `OBJECT_PATH` |             |
-| unregisterApplication   | method<br/>-  (in) path `OBJECT_PATH`                        |             |
-| reload                  | method                                                       |             |
-| getApplicationPath      | method<br/>- (in) name `STRING`<br/>- (out) `OBJECT_PATH`    |             |
-| previousApplication     | method<br/>- (out) `BOOLEAN`                                 |             |
+| Name                    | Specification                                                | Description                                                  |
+| ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| startupApplication      | `OBJECT_PATH` property (read/write)                          | The default application to display after the user has logged in.<br />Also known as the launcher. |
+| lockscreenApplication   | `OBJECT_PATH` property (read/write)                          | The lock screen application in use.                          |
+| applications            | `ARRAY{STRING OBJECT_PATH}` property (read)                  | The list of all the applications registered with tarnish.    |
+| previousApplications    | `ARRAY{STRING}` property (read)                              | List of previous applications that have been opened.<br />This list drives the `previousApplication` method. |
+| currentApplication      | `OBJECT_PATH` property (read)                                | The currently running foreground application.                |
+| runningApplications     | `ARRAY{STRING OBJECT_PATH}` property (read)                  | The list of currently running applications.<br />The includes all the running background, and paused foreground applications. |
+| pausedApplications      | `ARRAY{STRING OBJECT_PATH}` property (read)                  | The list of paused foreground applications.                  |
+| applicationRegistered   | signal<br/>- (out) `OBJECT_PATH`                             | Signal sent when a new application is registered with tarnish. |
+| applicationLaunched     | signal<br/>- (out) `OBJECT_PATH`                             | Signal sent when an application has been launched.           |
+| applicationUnregistered | signal<br/>- (out) `OBJECT_PATH`                             | Signal sent when an application has been removed from tarnish. |
+| applicationPaused       | signal<br/>- (out) `OBJECT_PATH`                             | Signal sent when an application has been paused.             |
+| applicationResumed      | signal<br/>- (out) `OBJECT_PATH`                             | Signal sent when an application has been resumed.            |
+| applicationExited       | signal<br/>- (out) `OBJECT_PATH`<br/>- (out) `INT32`         | Signal sent when an application has exited.<br />The second output parameter contains the exit code. |
+| openDefaultApplication  | method                                                       | Launch or resume the application defined by `startupApplication` |
+| openTaskManager         | method                                                       | Launch or resume the process manager.                        |
+| openLockScreen          | method                                                       | Launch or resume the application defined by `lockscreenApplication` |
+| registerApplication     | method<br/>-  (in) properties `ARRAY{STRING VARIANT}`<br/>-  (out) `OBJECT_PATH` | Register a new application with tarnish.                     |
+| unregisterApplication   | method<br/>-  (in) path `OBJECT_PATH`                        | Remove an application from tarnish.                          |
+| reload                  | method                                                       | Reload applications registered with tarnish from disk.       |
+| getApplicationPath      | method<br/>- (in) name `STRING`<br/>- (out) `OBJECT_PATH`    | Returns the D-Bus path for an application based on it's name.<br />Will return `/` if the application does not exist. |
+| previousApplication     | method<br/>- (out) `BOOLEAN`                                 | Launch or resume the previous application from `previousApplications`.<br />Will also remove the application from the list. |
 
 #### Example Usage
 
@@ -131,50 +130,50 @@ rot apps get runningApplications | jq 'keys'
 
 ### Application
 
-| Name                    | Specification                                          | Description |
-| ----------------------- | ------------------------------------------------------ | ----------- |
-| name                    | `STRING` property (read)                               |             |
-| processId               | `INT32` property (read)                                |             |
-| permissions             | `ARRAY{STRING}` property (read/write)                  |             |
-| displayName             | `STRING` property (read/write)                         |             |
-| description             | `STRING` property (read/write)                         |             |
-| bin                     | `STRING` property (read)                               |             |
-| onPause                 | `STRING` property (read/write)                         |             |
-| onResume                | `STRING` property (read/write)                         |             |
-| onStop                  | `STRING` property (read/write)                         |             |
-| autoStart               | `BOOLEAN` property (read/write)                        |             |
-| type                    | `INT32` property (read)                                |             |
-| state                   | `INT32` property (read)                                |             |
-| systemApp               | `BOOLEAN` property (read)                              |             |
-| hidden                  | `BOOLEAN` property (read)                              |             |
-| icon                    | `STRING` property (read/write)                         |             |
-| environment             | `ARRAY{STRING STRING}` property (read)                 |             |
-| workingDirectory        | `STRING` property (read/write)                         |             |
-| chroot                  | `BOOLEAN` property (read)                              |             |
-| user                    | `STRING` property (read)                               |             |
-| group                   | `STRING` property (read)                               |             |
-| directories             | `ARRAY{STRING}` property (read/write)                  |             |
-| launched                | signal                                                 |             |
-| paused                  | signal                                                 |             |
-| resumed                 | signal                                                 |             |
-| unregistered            | signal                                                 |             |
-| exited                  | signal<br />- (out) `INT32`                            |             |
-| permissionsChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
-| displayNameChanged      | signal<br />- (out) `STRING`                           |             |
-| onPauseChanged          | signal<br />- (out) `STRING`                           |             |
-| onResumeChanged         | signal<br />- (out) `STRING`                           |             |
-| onStopChanged           | signal<br />- (out) `STRING`                           |             |
-| autoStartChanged        | signal<br />- (out) `BOOLEAN`                          |             |
-| iconChanged             | signal<br />- (out) `STRING`                           |             |
-| environmentChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
-| workingDirectoryChanged | signal<br />- (out) `STRING`                           |             |
-| directoriesChanged      | signal<br />- (out) `ARRAY{STRING}`                    |             |
-| launch                  | method                                                 |             |
-| pause                   | method                                                 |             |
-| resume                  | method                                                 |             |
-| stop                    | method                                                 |             |
-| unregister              | method                                                 |             |
-| setEnvironment          | method<br />- (in) environment `ARRAY{STRING VARIANT}` |             |
+| Name                    | Specification                                          | Description                                                  |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| name                    | `STRING` property (read)                               | Unique name used to reference the application.               |
+| processId               | `INT32` property (read)                                | Process Id of the application if it's running.<br />Will return `0` if the application is not running. |
+| permissions             | `ARRAY{STRING}` property (read/write)                  | List of permissions that the process has.                    |
+| displayName             | `STRING` property (read/write)                         |                                                              |
+| description             | `STRING` property (read/write)                         |                                                              |
+| bin                     | `STRING` property (read)                               |                                                              |
+| onPause                 | `STRING` property (read/write)                         |                                                              |
+| onResume                | `STRING` property (read/write)                         |                                                              |
+| onStop                  | `STRING` property (read/write)                         |                                                              |
+| autoStart               | `BOOLEAN` property (read/write)                        |                                                              |
+| type                    | `INT32` property (read)                                |                                                              |
+| state                   | `INT32` property (read)                                |                                                              |
+| systemApp               | `BOOLEAN` property (read)                              |                                                              |
+| hidden                  | `BOOLEAN` property (read)                              |                                                              |
+| icon                    | `STRING` property (read/write)                         |                                                              |
+| environment             | `ARRAY{STRING STRING}` property (read)                 |                                                              |
+| workingDirectory        | `STRING` property (read/write)                         |                                                              |
+| chroot                  | `BOOLEAN` property (read)                              |                                                              |
+| user                    | `STRING` property (read)                               |                                                              |
+| group                   | `STRING` property (read)                               |                                                              |
+| directories             | `ARRAY{STRING}` property (read/write)                  |                                                              |
+| launched                | signal                                                 |                                                              |
+| paused                  | signal                                                 |                                                              |
+| resumed                 | signal                                                 |                                                              |
+| unregistered            | signal                                                 |                                                              |
+| exited                  | signal<br />- (out) `INT32`                            |                                                              |
+| permissionsChanged      | signal<br />- (out) `ARRAY{STRING}`                    |                                                              |
+| displayNameChanged      | signal<br />- (out) `STRING`                           |                                                              |
+| onPauseChanged          | signal<br />- (out) `STRING`                           |                                                              |
+| onResumeChanged         | signal<br />- (out) `STRING`                           |                                                              |
+| onStopChanged           | signal<br />- (out) `STRING`                           |                                                              |
+| autoStartChanged        | signal<br />- (out) `BOOLEAN`                          |                                                              |
+| iconChanged             | signal<br />- (out) `STRING`                           |                                                              |
+| environmentChanged      | signal<br />- (out) `ARRAY{STRING}`                    |                                                              |
+| workingDirectoryChanged | signal<br />- (out) `STRING`                           |                                                              |
+| directoriesChanged      | signal<br />- (out) `ARRAY{STRING}`                    |                                                              |
+| launch                  | method                                                 |                                                              |
+| pause                   | method                                                 |                                                              |
+| resume                  | method                                                 |                                                              |
+| stop                    | method                                                 |                                                              |
+| unregister              | method                                                 |                                                              |
+| setEnvironment          | method<br />- (in) environment `ARRAY{STRING VARIANT}` |                                                              |
 
 
 
@@ -248,19 +247,18 @@ Oxide application registration files are used to indicate to the Oxide system se
 Properties
 ----------
 
-| Property | Type   | Required | Description                                                  |
-| -------- | ------ | -------- | ------------------------------------------------------------ |
-| bin      | string | Yes      | The path to the application. If this file doesn't exist, the application will not be registered. |
-
-| type | string | Yes  | The type of application this is. <ul><li>`"background"`: This application runs in the background and does not display anything on the screen.</li><li>`"foreground"`: This application runs in the foreground and must be paused when it's not the active application.</li><li>`"backgroundable"`: This application runs in both the foreground and the background and supports being notified with `SIGUSR1` and `SIGUSR2` when being swapped between the two states by the user.</li></ul>
-| flags | string array  | No  | An array of flags for the application.<ul><li>`"hidden"`: Do not display this application to the user.</li><li>`"autoStart"`: Start this application automatically when tarnish starts up. Should only be used on applications with a type of `"backgroundable"` or `"background"`.</li><li>`"chroot"`: Run this application in a chroot.</li><li>`"system"`: This is a system application and cannot be removed by the user. This is set by default as applications using an application registration file are intended to be removed by a package manager.</li></ul> |
-| displayName | string  | No  | The human readable name to display to the user. |
-| description | string  | No  | Description of the app meant to be displayed to the user. |
-| icon | string  | No  | Path to an image file to use as the icon for this application. |
-| user | string | No  | User to run this application as. Default is `root`. |
-| group | string | No  | Group to run this application in. Default is `root`. |
-| workingDirectory | string | No  | Directory to set as the current working directory of the application. Default is `/`. |
-| directories | string array | No  | When an application is running in a chroot, also map these directories into the chroot with read/write privileges. |
-| permissions | string array | No  | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
-| environment | string map | No  | Extra environment variables to set before running the application. |
-| events | string map | No  | Custom commands to run on an event.<ul><li>`"resume"`: Run when the application is resumed</li><li>`"pause"`: Run when the application is paused</li><li>`"stop"`: Run when the application is stopped</li></ul> |
+| Property         | Type         | Required | Description                                                  |
+| ---------------- | ------------ | -------- | ------------------------------------------------------------ |
+| bin              | string       | Yes      | The path to the application. If this file doesn't exist, the application will not be registered. |
+| type             | string       | Yes      | The type of application this is. <ul><li>`"background"`: This application runs in the background and does not display anything on the screen.</li><li>`"foreground"`: This application runs in the foreground and must be paused when it's not the active application.</li><li>`"backgroundable"`: This application runs in both the foreground and the background and supports being notified with `SIGUSR1` and `SIGUSR2` when being swapped between the two states by the user.</li></ul> |
+| flags            | string array | No       | An array of flags for the application.<ul><li>`"hidden"`: Do not display this application to the user.</li><li>`"autoStart"`: Start this application automatically when tarnish starts up. Should only be used on applications with a type of `"backgroundable"` or `"background"`.</li><li>`"chroot"`: Run this application in a chroot.</li><li>`"system"`: This is a system application and cannot be removed by the user. This is set by default as applications using an application registration file are intended to be removed by a package manager.</li></ul> |
+| displayName      | string       | No       | The human readable name to display to the user.              |
+| description      | string       | No       | Description of the app meant to be displayed to the user.    |
+| icon             | string       | No       | Path to an image file to use as the icon for this application. |
+| user             | string       | No       | User to run this application as. Default is `root`.          |
+| group            | string       | No       | Group to run this application in. Default is `root`.         |
+| workingDirectory | string       | No       | Directory to set as the current working directory of the application. Default is `/`. |
+| directories      | string array | No       | When an application is running in a chroot, also map these directories into the chroot with read/write privileges. |
+| permissions      | string array | No       | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
+| environment      | string map   | No       | Extra environment variables to set before running the application. |
+| events           | string map   | No       | Custom commands to run on an event.<ul><li>`"resume"`: Run when the application is resumed</li><li>`"pause"`: Run when the application is paused</li><li>`"stop"`: Run when the application is stopped</li></ul> |
