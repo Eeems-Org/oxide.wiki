@@ -128,13 +128,13 @@ rot apps get runningApplications | jq 'keys'
 
 
 
-### Application
+### Application Object
 
 | Name                    | Specification                                          | Description                                                  |
 | ----------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
 | name                    | `STRING` property (read)                               | Unique name used to reference the application.               |
 | processId               | `INT32` property (read)                                | Process Id of the application if it's running.<br />Will return `0` if the application is not running. |
-| permissions             | `ARRAY{STRING}` property (read/write)                  | List of permissions that the process has.                    |
+| permissions             | `ARRAY STRING` property (read/write)                   | List of permissions that the process has.                    |
 | displayName             | `STRING` property (read/write)                         | Name for the application to display to the user.             |
 | description             | `STRING` property (read/write)                         | Description of the application.                              |
 | bin                     | `STRING` property (read)                               | Path to the binary file used to launch the application.      |
@@ -152,22 +152,22 @@ rot apps get runningApplications | jq 'keys'
 | chroot                  | `BOOLEAN` property (read)                              | If this application should be run in a chroot or not.        |
 | user                    | `STRING` property (read)                               | User the application will be run as.                         |
 | group                   | `STRING` property (read)                               | Group the application will be run as.                        |
-| directories             | `ARRAY{STRING}` property (read/write)                  | Directories mapped into the chroot as read/write.            |
+| directories             | `ARRAY STRING` property (read/write)                   | Directories mapped into the chroot as read/write.            |
 | launched                | signal                                                 | Signal sent when the application starts.                     |
 | paused                  | signal                                                 | Signal sent when the application is paused.                  |
 | resumed                 | signal                                                 | Signal sent when the application is resumed.                 |
 | unregistered            | signal                                                 | Signal sent when the application is removed from tarnish.    |
 | exited                  | signal<br />- (out) `INT32`                            | Signal sent when the application exits.<br />First signal parameter is the exit code of the application. |
-| permissionsChanged      | signal<br />- (out) `ARRAY{STRING}`                    | Signal sent when the permissions of the application changes. |
+| permissionsChanged      | signal<br />- (out) `ARRAY STRING`                     | Signal sent when the permissions of the application changes. |
 | displayNameChanged      | signal<br />- (out) `STRING`                           | Signal sent when the displayName of the application changes. |
 | onPauseChanged          | signal<br />- (out) `STRING`                           | Signal sent when the onPause of the application changes.     |
 | onResumeChanged         | signal<br />- (out) `STRING`                           | Signal sent when the onResume of the application changes.    |
 | onStopChanged           | signal<br />- (out) `STRING`                           | Signal sent when the onStop of the application changes.      |
 | autoStartChanged        | signal<br />- (out) `BOOLEAN`                          | Signal sent when autoStart for the application chagnes.      |
 | iconChanged             | signal<br />- (out) `STRING`                           | Signal sent when the icon of the application changes.        |
-| environmentChanged      | signal<br />- (out) `ARRAY{STRING}`                    | Signal sent when the environment of the application changes. |
+| environmentChanged      | signal<br />- (out) `ARRAY STRING`                     | Signal sent when the environment of the application changes. |
 | workingDirectoryChanged | signal<br />- (out) `STRING`                           | Signal sent when the working directory of the application changes. |
-| directoriesChanged      | signal<br />- (out) `ARRAY{STRING}`                    | Signal sent when the directories of the application changes. |
+| directoriesChanged      | signal<br />- (out) `ARRAY STRING`                     | Signal sent when the directories of the application changes. |
 | launch                  | method                                                 | Launch or resume the application.                            |
 | pause                   | method                                                 | Pause the application.<br />If the application is backgroundable it will be moved into the background. |
 | resume                  | method                                                 | Resume an application.<br />If the application is backgroundable and in the background it will be moved into the foreground. |
@@ -214,6 +214,130 @@ rot apps get currentApplication \
   | jq -cr | sed 's|/codes/eeems/oxide1/||' \
   | xargs -I {} rot --object Application:{} apps get displayName \
   | jq -cr
+```
+
+
+
+## Notification API
+
+| Name                 | Specification                                                | Description                                                  |
+| -------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| allNotifications     | `ARRAY OBJECT_PATH` property (read)                          | List of all current applications.                            |
+| unownedNotifications | `ARRAY OBJECT_PATH` property (read)                          | List of all applications where the owning application is no longer running. |
+| notificationAdded    | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a notification has been added.              |
+| notificationRemoved  | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a notification has been removed.            |
+| notificationChanged  | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a notification has been modified.           |
+| add                  | method<br />- (in) identifier `STRING`<br />- (in) application `STRING`<br />- (in) text `STRING`<br />- (in) icon `STRING`<br />- (out) `OBJECT_PATH` | Add a new notification.<br />If the application doesn't have permission to add the notification, or it fails to be added it will return `/`. |
+| take                 | method<br />- (in) identifier `STRING`<br />- (out) `BOOLEAN` | Take ownership of a notification.                            |
+| notifications        | method<br />- (out) `ARRAY OBJECT_PATH`                      | List of all notifications owned by the current application.  |
+| get                  | method<br />- (in) identifier `STRING`<br />- (out) `OBJECT_PATH` | Get the object path for a notification based on it's identifier. |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "notificationapi_interface.h"
+#include "notification_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char *argv[]){
+    Q_UNUSED(argc);
+    Q_UNUSED(argv);
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting system API...";
+    QDBusObjectPath path = api.requestAPI("system");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get system API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the apps API!";
+    Notifications notifications(OXIDE_SERVICE, path.path(), bus);
+    qDebug() << "Notificaitons:" << notifications.allNotifications();
+    return EXIT_SUCCESS;
+}
+```
+
+```bash
+#!/bin/bash
+echo -n "Notifications: "
+rot notification get notifications | jq
+```
+
+
+
+### Notification Object
+
+| Name        | Specification                               | Description                                                  |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------ |
+| identifier  | `STRING` property (read)                    | Unique identifier for the notification.                      |
+| application | `STRING` property (read/write)              | Name of the application that owns this notification.         |
+| text        | `STRING` property (read/write)              | Text of the notification.                                    |
+| icon        | `STRING` property (read/write)              | Icon used for the notification.                              |
+| changed     | signal<br />- (out) `ARRAY{STRING VARIANT}` | Signal sent when something on the notification has changed.<br />The first output property contains a map of changed properties and their values. |
+| removed     | signal                                      | Signal sent when this notification has been removed.         |
+| displayed   | signal                                      | Signal sent when this notification has been displayed.       |
+| clicked     | signal                                      | Signal sent when this notification has been clicked.         |
+| display     | method                                      | Display the notification to the user.<br />This will interrupt what the user is doing to display the text on the bottom left corner. |
+| remove      | method                                      | Remove the notification.                                     |
+| click       | method                                      | Emit the `clicked` signal on the notification so that the owning application can handle the click. |
+
+#### Example Usage
+
+```cpp
+#include <QUuid>
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "notificationapi_interface.h"
+#include "notification_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char *argv[]){
+    Q_UNUSED(argc);
+    Q_UNUSED(argv);
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting system API...";
+    QDBusObjectPath path = api.requestAPI("system");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get system API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the apps API!";
+    Notifications notifications(OXIDE_SERVICE, path.path(), bus);
+    auto guid = QUuid::createUuid().toString();
+    qDebug() << "Adding notification" << guid;
+    path = notifications.add(guid, "codes.eeems.fret", "Hello world!", "");
+    if(path.path() == "/"){
+        qDebug() << "Failed to add notification";
+        return EXIT_FAILURE;
+    }
+    Notification notification(OXIDE_SERVICE, path.path(), bus);
+    qDebug() << "Displaying notification" << guid;
+    notification.display().waitForFinished();
+    notification.remove();
+    return EXIT_SUCCESS;
+}
+```
+
+```bash
+#!/bin/bash
+uuid=$(cat /proc/sys/kernel/random/uuid)
+path=$(rot notification call add \
+        "QString:\"$uuid\"" \
+        'QString:"sample-application"' \
+        'QString:"Hello world!"' \
+        'QString:""' \
+	| jq -cr \
+	| sed 's|/codes/eeems/oxide1/||'
+)
+echo $path
+echo "Displaying notification $uuid"
+rot --object Notification:$path notification call display
+rot --object Notification:$path notification call remove
 ```
 
 
