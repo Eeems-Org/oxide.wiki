@@ -334,7 +334,6 @@ path=$(rot notification call add \
 	| jq -cr \
 	| sed 's|/codes/eeems/oxide1/||'
 )
-echo $path
 echo "Displaying notification $uuid"
 rot --object Notification:$path notification call display
 rot --object Notification:$path notification call remove
