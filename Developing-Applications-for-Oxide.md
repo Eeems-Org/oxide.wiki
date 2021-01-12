@@ -10,10 +10,10 @@ Options for interacting with the API
 
 There are a number of options for interacting with the API.
 
-  1. Using the `rot` command line tool.
-  2. Generating classes using the automatic interface xml files.
-  3. Making calls using dbus-send.
-  4. Making D-Bus calls manually in your language of choice.
+    1. Using the `rot` command line tool.
+    2. Generating classes using the automatic interface xml files.
+    3. Making calls using dbus-send.
+    4. Making D-Bus calls manually in your language of choice.
 
 For the purposes of this documentation we will document using `rot` as well as using Qt generated classes.
 
@@ -44,6 +44,7 @@ using namespace codes::eeems::oxide1;
 int main(int argc, char* argv[]){
     Q_UNUSED(argc);
     Q_UNUSED(argv);
+
     auto bus = QDBusConnection::systemBus();
     General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
     qDebug() << "Tarnish PID:" << api.tarnishPid();
@@ -54,6 +55,7 @@ int main(int argc, char* argv[]){
         return EXIT_FAILURE;
     }
     qDebug() << "Got the system API!";
+
     qDebug() << "Releasing system API...";
     api.releaseAPI("system");
     return EXIT_SUCCESS;
@@ -102,15 +104,17 @@ using namespace codes::eeems::oxide1;
 int main(int argc, char* argv[]){
     Q_UNUSED(argc);
     Q_UNUSED(argv);
+
     auto bus = QDBusConnection::systemBus();
     General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
-    qDebug() << "Requesting system API...";
+    qDebug() << "Requesting apps API...";
     QDBusObjectPath path = api.requestAPI("apps");
     if(path.path() == "/"){
         qDebug() << "Unable to get apps API";
         return EXIT_FAILURE;
     }
     qDebug() << "Got the apps API!";
+
     Apps appsApi(OXIDE_SERVICE, path.path(), bus);
     qDebug() << "Available applications" << appsApi.applications().keys();
     qDebug() << "Running applications" << appsApi.runningApplications().keys();
@@ -190,15 +194,17 @@ using namespace codes::eeems::oxide1;
 int main(int argc, char* argv[]){
     Q_UNUSED(argc);
     Q_UNUSED(argv);
+
     auto bus = QDBusConnection::systemBus();
     General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
-    qDebug() << "Requesting system API...";
+    qDebug() << "Requesting apps API...";
     QDBusObjectPath path = api.requestAPI("apps");
     if(path.path() == "/"){
         qDebug() << "Unable to get apps API";
         return EXIT_FAILURE;
     }
     qDebug() << "Got the apps API!";
+
     Apps appsApi(OXIDE_SERVICE, path.path(), bus);
     path = appsApi.currentApplication();
     Application app(OXIDE_SERVICE, path.path(), bus);
@@ -245,15 +251,17 @@ using namespace codes::eeems::oxide1;
 int main(int argc, char *argv[]){
     Q_UNUSED(argc);
     Q_UNUSED(argv);
+
     auto bus = QDBusConnection::systemBus();
     General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
-    qDebug() << "Requesting system API...";
-    QDBusObjectPath path = api.requestAPI("system");
+    qDebug() << "Requesting notification API...";
+    QDBusObjectPath path = api.requestAPI("notification");
     if(path.path() == "/"){
-        qDebug() << "Unable to get system API";
+        qDebug() << "Unable to get notification API";
         return EXIT_FAILURE;
     }
-    qDebug() << "Got the apps API!";
+    qDebug() << "Got the notification API!";
+
     Notifications notifications(OXIDE_SERVICE, path.path(), bus);
     qDebug() << "Notificaitons:" << notifications.allNotifications();
     return EXIT_SUCCESS;
@@ -298,15 +306,17 @@ using namespace codes::eeems::oxide1;
 int main(int argc, char *argv[]){
     Q_UNUSED(argc);
     Q_UNUSED(argv);
+
     auto bus = QDBusConnection::systemBus();
     General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
-    qDebug() << "Requesting system API...";
-    QDBusObjectPath path = api.requestAPI("system");
+    qDebug() << "Requesting notification API...";
+    QDBusObjectPath path = api.requestAPI("notification");
     if(path.path() == "/"){
-        qDebug() << "Unable to get system API";
+        qDebug() << "Unable to get notification API";
         return EXIT_FAILURE;
     }
-    qDebug() << "Got the apps API!";
+    qDebug() << "Got the notification API!";
+
     Notifications notifications(OXIDE_SERVICE, path.path(), bus);
     auto guid = QUuid::createUuid().toString();
     qDebug() << "Adding notification" << guid;
@@ -315,6 +325,7 @@ int main(int argc, char *argv[]){
         qDebug() << "Failed to add notification";
         return EXIT_FAILURE;
     }
+
     Notification notification(OXIDE_SERVICE, path.path(), bus);
     qDebug() << "Displaying notification" << guid;
     notification.display().waitForFinished();
@@ -338,6 +349,240 @@ echo "Displaying notification $uuid"
 rot --object Notification:$path notification call display
 rot --object Notification:$path notification call remove
 ```
+
+## Power API
+
+| Name                      | Specification                 | Description                                                  |
+| ------------------------- | ----------------------------- | ------------------------------------------------------------ |
+| state                     | `INT32` property (read/write) | Currently requested power state. Possible values:<br />- `0` Normal<br />- `1` Power Saving |
+| batteryState              | `INT32` property (read)       | Current battery state.<br />- `0` Unknown<br />- `1` Charging<br />- `2` Discharging<br />- `3` Not Present |
+| batteryLevel              | `INT32` property (read)       | Current battery percentage.                                  |
+| batteryTemperature        | `INT32` property (read)       | Current battery temperature in Celsius.                      |
+| chargerState              | `INT32` property (read)       | Current charger state.<br />- `0` Unknown<br />- `1` Connected<br />- `2` Not Connected |
+| stateChanged              | signal<br />- (out) `INT32`   | Signal sent when the requested power state has changed.      |
+| batteryStateChanged       | signal<br />- (out) `INT32`   | Signal sent when the battery state has changed.              |
+| batteryLevelChanged       | signal<br />- (out) `INT32`   | Signal sent when the battery level has changed.              |
+| batteryTemperatureChanged | signal<br />- (out) `INT32`   | Signal sent when the battery temperature has changed.        |
+| chargerStateChanged       | signal<br />- (out) `INT32`   | Signal sent when the charger state has changed.              |
+| batteryWarning            | signal                        | Signal sent when a battery warning has been detected.        |
+| batteryAlert              | signal                        | Signal sent when a battery alert has been detected.          |
+| chargerWarning            | signal                        | Signal sent when a charger warning has been detected.        |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "powerapi_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char* argv[]){
+    QCoreApplication app(argc, argv);
+
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting power API...";
+    QDBusObjectPath path = api.requestAPI("power");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get power API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the power API!";
+
+    Power power(OXIDE_SERVICE, path.path(), bus);
+    qDebug() << "Logging battery level:";
+    qDebug() << power.batteryLevel();
+    QObject::connect(&power, &Power::batteryLevelChanged, [](int batteryLevel){
+        qDebug() << batteryLevel;
+    });
+    return app.exec();
+}
+
+```
+
+```bash
+#!/bin/bash
+echo "Logging battery level:"
+rot power get batteryLevel
+rot power listen batteryLevelChanged
+```
+
+
+
+## Screen API
+
+| Name                | Specification                                                | Description                                |
+| ------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| screenshots         | `ARRAY OBJECT_PATH` property (read)                          | Get the list of screenshots on the device. |
+| screenshotAdded     | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a screenshot is added.    |
+| screenshotRemoved   | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a screenshot is removed.  |
+| screenshotModified  | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a screenshot is modified. |
+| addScreenshot       | method<br />- (in) blob `ARRAY BYTE`<br />- (out) `OBJECT_PATH` | Add a screenshot taken by an application.  |
+| drawFullScreenImage | method<br />- (in) path `STRING`<br />- (out) `BOOLEAN`      | Draw an image to the screen.               |
+| screenshot          | method<br />- (out) `OBJECT_PATH`                            | Take a screenshot.                         |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "screenapi_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char* argv[]){
+    Q_UNUSED(argc);
+    Q_UNUSED(argv);
+
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting screen API...";
+    QDBusObjectPath path = api.requestAPI("screen");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get screen API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the screen API!";
+
+    Screen screen(OXIDE_SERVICE, path.path(), bus);
+    path = screen.screenshot();
+    if(path.path() == "/"){
+        qDebug() << "Screenshot failed";
+    }else{
+        qDebug() << "Screenshot taken";            
+    }
+    return EXIT_SUCCESS;
+}
+
+```
+
+```bash
+#!/bin/bash
+echo -n "Screenshot "
+if [ $(rot screen call screenshot | jq -cr) = "/" ]; then
+	echo "failed"
+else
+	echo "taken"
+fi
+```
+
+### Screenshot
+
+| Name     | Specification                      | Description                                  |
+| -------- | ---------------------------------- | -------------------------------------------- |
+| blob     | `ARRAY BYTE` property (read/write) | The blob data of the screenshot.             |
+| path     | `STRING` property (read)           | The path to the screenshot on disk.          |
+| modified | signal                             | Signal sent when the screenshot is modified. |
+| removed  | signal                             | Signal sent when the screenshot is removed.  |
+| remove   | method                             | Remove the screenshot from the device.       |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "screenapi_interface.h"
+#include "screenshot_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char* argv[]){
+    Q_UNUSED(argc);
+    Q_UNUSED(argv);
+
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting screen API...";
+    QDBusObjectPath path = api.requestAPI("screen");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get screen API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the screen API!";
+
+    Screen screen(OXIDE_SERVICE, path.path(), bus);
+    for(auto path : screen.screenshots()){
+        Screenshot(OXIDE_SERVICE, path.path(), bus).remove().waitForFinished();
+    }
+    qDebug() << "Screenshots removed";
+    return EXIT_SUCCESS;
+}
+
+```
+
+```bash
+#!/bin/bash
+rot screen get screenshots \
+	| jq -cr \
+	| sed 's|/codes/eeems/oxide1/||' \
+	| xargs -I {} rot --object Screenshot:{} screen call remove
+echo "Screenshots removed"
+```
+
+## System API
+
+| Name                     | Specification                 | Description                                                  |
+| ------------------------ | ----------------------------- | ------------------------------------------------------------ |
+| autoSleep                | `INT32` property (read/write) | Number of minutes of inactivity before the system suspends automatically.<br />If it's set to `0` auto sleep is disabled. |
+| sleepInhibited           | `BOOLEAN` property (read)     | If system suspend is inhibited or not.                       |
+| powerOffInhibited        | `BOOLEAN` property (read)     | If power off is inhibited or not.                            |
+| leftAction               | signal                        | Signal sent when a long press on the left button happens.    |
+| homeAction               | signal                        | Signal sent when a long press on the home button happens.    |
+| rightAction              | signal                        | Signal sent when a long press on the right button happens.   |
+| powerAction              | signal                        | Signal sent when a long press on the right button happens.   |
+| sleepInhibitedChanged    | signal<br />- (out) `BOOLEAN` | Signal sent when sleepInhibited changes.                     |
+| powerOffInhibitedChanged | signal<br />- (out) `BOOLEAN` | Signal sent when powerOffInhibited changes.                  |
+| autoSleepChanged         | signal<br />- (out) `BOOLEAN` | Signal sent when autoSleep changes.                          |
+| deviceSuspending         | signal                        | Signal sent when system is entering a suspended state.<br />Applications can use this signal to run cleanup code before the system suspends. |
+| deviceResuming           | signal                        | Signal sent when the system is resuming from sleep.<br />Applications can use this signal to reinitialise after the system suspends. |
+| suspend                  | method                        | Attempt to suspend the system.                               |
+| powerOff                 | method                        | Attempt to power off the system.                             |
+| reboot                   | method                        | Attempt to reboot the system.                                |
+| activity                 | method                        | Reset the auto sleep timer.<br />Applications should use this to track user activity that can't be normally tracked through interaction with the touchscreen, pen, or buttons. |
+| inhibitSleep             | method                        | Block system sleep from happening until uninhibitSleep is called, or the application exits. |
+| uninhibitSleep           | method                        | Unblock system sleep.                                        |
+| inhibitPowerOff          | method                        | Block system shutdown or reboot from happening until uninhibitSleep is called, or the application exits. |
+| uninhibitPowerOff        | method                        | Unblock system shutdown and reboot.                          |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "systemapi_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char* argv[]){
+    QCoreApplication app(argc, argv);
+
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting system API...";
+    QDBusObjectPath path = api.requestAPI("system");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get system API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the system API!";
+
+    System system(OXIDE_SERVICE, path.path(), bus);
+    QObject::connect(&system, &System::leftAction, []{
+        qDebug() << "Left button long pressed";
+        qApp->exit();
+    });
+    return app.exec();
+}
+
+```
+
+```bash
+#!/bin/bash
+rot --once system listen leftAction
+echo "Left button long pressed!"
+```
+
 
 
 
