@@ -398,7 +398,6 @@ int main(int argc, char* argv[]){
     });
     return app.exec();
 }
-
 ```
 
 ```bash
@@ -454,7 +453,6 @@ int main(int argc, char* argv[]){
     }
     return EXIT_SUCCESS;
 }
-
 ```
 
 ```bash
@@ -508,7 +506,6 @@ int main(int argc, char* argv[]){
     qDebug() << "Screenshots removed";
     return EXIT_SUCCESS;
 }
-
 ```
 
 ```bash
@@ -574,7 +571,6 @@ int main(int argc, char* argv[]){
     });
     return app.exec();
 }
-
 ```
 
 ```bash
@@ -582,6 +578,112 @@ int main(int argc, char* argv[]){
 rot --once system listen leftAction
 echo "Left button long pressed!"
 ```
+
+## Wifi API
+
+This API interacts with the wpa_supplicant D-Bus API. You can find more context here: https://w1.fi/wpa_supplicant/devel/dbus.html
+
+| Name             | Specification                                                | Description                                                  |
+| ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| state            | `INT32` property (read)                                      | Get the current wifi state.<br />- `0` Unknown<br />- `1` Off<br />- `2` Disconnected<br />- `3` Offline<br />- `4` Online |
+| bSSs             | `ARRAY OBJECT_PATH` property (read)                          | The list of known BSSs.                                      |
+| link             | `INT32` property (read)                                      | Link quality of the current connection.                      |
+| network          | `OBJECT_PATH` property (read)                                | Currently connected network.<br />Will return `/` if no network is connected. |
+| networks         | `ARRAY OBJECT_PATH` property (read)                          | List of known Networks.                                      |
+| scanning         | `BOOLEAN` property (read)                                    | If the device is currently scanning for networks.            |
+| stateChanged     | signal<br />- (out) `INT32`                                  | Signal sent when the wifi state changes.                     |
+| linkChanged      | signal<br />- (out) `INT32`                                  | Signal sent when the wifi link quality changes.              |
+| networkAdded     | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a Network is added.                         |
+| networkRemoved   | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a Network is removed.                       |
+| networkConnected | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a Network has been connected to.            |
+| disconnected     | signal                                                       | Signal sent when the device is disconnected from the current network. |
+| bssFound         | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a BSS is found.                             |
+| bssRemoved       | signal<br />- (out) `OBJECT_PATH`                            | Signal sent when a BSS expires from the cache.               |
+| scanningChanged  | signal<br />- (out) `BOOLEAN`                                | Signal sent when scanning state changes.                     |
+| enable           | method<br />- (out) `BOOLEAN`                                | Enable wifi.<br />Will return if it was successful or not.   |
+| disable          | method                                                       | Disable wifi.                                                |
+| addNetwork       | method<br />- (in) ssid `STRING`<br />- (in) properties `ARRAY{STRING VARIANT}`<br />- (out) `OBJECT_PATH` | Add a Network that can be connected to.                      |
+| getNetwork       | method<br />- (in) properties `ARRAY{STRING VARIANT}`<br />- (out) `OBJECT_PATH` | Get a Network that matches all the supplied properties.      |
+| getBSS           | method<br />- (in) properties `ARRAY{STRING VARIANT}`<br />- (out) `OBJECT_PATH` | Get a BSS that matches all the supplied properties.          |
+| scan             | method<br />- (in) active `BOOLEAN`                          | Scan for networks.<br />If the first argument is `true`, this will be an active scan.<br />The first argument defaults to `false`. |
+| reconnect        | method                                                       | Reconnect to a known Network.                                |
+| reassosiate      | method                                                       | Reassosiate with the currently connected Network.            |
+| disconnect       | method                                                       | Disconnect from the current Network.                         |
+| flushBSSCache    | method<br />- (in) age `UINT32`                              | Flush all BSS items from the cache older than a certain age.<br />If age is `0`, all BSS items will be removed. |
+| addBlob          | method<br />- (in) name `STRING`<br />- (in) blob `ARRAY BYTE` | Add a blob to the wireless interface.                        |
+| removeBlob       | method<br />- (in) name `STRING`                             | Remove a blob from the wireless interface.                   |
+| getBlob          | method<br />- (in) name `STRING`<br />- (out) `ARRAY BYTE`   | Get a blob from the wireless interface.                      |
+
+#### Example Usage
+
+```cpp
+#include "dbussettings.h"
+#include "dbusservice_interface.h"
+#include "wifiapi_interface.h"
+
+using namespace codes::eeems::oxide1;
+
+int main(int argc, char* argv[]){
+    QCoreApplication app(argc, argv);
+
+    auto bus = QDBusConnection::systemBus();
+    General api(OXIDE_SERVICE, OXIDE_SERVICE_PATH, bus);
+    qDebug() << "Requesting wifi API...";
+    QDBusObjectPath path = api.requestAPI("wifi");
+    if(path.path() == "/"){
+        qDebug() << "Unable to get wifi API";
+        return EXIT_FAILURE;
+    }
+    qDebug() << "Got the wifi API!";
+
+    Wifi wifi(OXIDE_SERVICE, path.path(), bus);
+    qDebug() << "Monitoring wifi state";
+    QObject::connect(&wifi, &Wifi::stateChanged, [](int state){
+        qDebug() << state;
+    });
+    return app.exec();
+}
+```
+
+```bash
+#!/bin/bash
+echo "Monitoring wifi state"
+rot wifi listen state
+```
+
+### BSS
+
+| Name              | Specification                             | Description                                                  |
+| ----------------- | ----------------------------------------- | ------------------------------------------------------------ |
+| bssid             | `STRING` property (read)                  |                                                              |
+| ssid              | `STRING` property (read)                  |                                                              |
+| privacy           | `BOOLEAN` property (read)                 |                                                              |
+| frequency         | `UINT16` property (read)                  |                                                              |
+| network           | `OBJECT_PATH` property (read)             |                                                              |
+| key_mgmt          | `ARRAY STRING` property (read)            |                                                              |
+| removed           | signal                                    | Signal sent when the BSS is removed from the cache.          |
+| propertiesChanged | signal<br />- (out) `ARRAY{STRING VALUE}` | Signal sent when properties change on the BSS.               |
+| connect           | method<br />- (out) `OBJECT_PATH`         | Attempt to connect to a BSS.<br />Returns the `OBJECT_PATH` for the network.<br />If none exists a new network will be created, assuming a blank password. |
+
+
+
+### Network
+
+| Name              | Specification | Description |
+| ----------------- | ------------- | ----------- |
+| enabled           |               |             |
+| ssid              |               |             |
+| bSSs              |               |             |
+| password          |               |             |
+| protocol          |               |             |
+| properties        |               |             |
+| stateChanged      |               |             |
+| propertiesChanged |               |             |
+| connected         |               |             |
+| disconnected      |               |             |
+| removed           |               |             |
+| connect           |               |             |
+| remove            |               |             |
 
 
 
