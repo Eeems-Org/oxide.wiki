@@ -10,10 +10,10 @@ Options for interacting with the API
 
 There are a number of options for interacting with the API.
 
- 1. Using the `rot` command line tool.
- 2. Generating classes using the automatic interface xml files.
- 3. Making calls using dbus-send.
- 4. Making D-Bus calls manually in your language of choice.
+  1. Using the `rot` command line tool.
+  2. Generating classes using the automatic interface xml files.
+  3. Making calls using dbus-send.
+  4. Making D-Bus calls manually in your language of choice.
 
 For the purposes of this documentation we will document using `rot` as well as using Qt generated classes.
 
@@ -586,7 +586,7 @@ This API interacts with the wpa_supplicant D-Bus API. You can find more context 
 | Name             | Specification                                                | Description                                                  |
 | ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | state            | `INT32` property (read)                                      | Get the current wifi state.<br />- `0` Unknown<br />- `1` Off<br />- `2` Disconnected<br />- `3` Offline<br />- `4` Online |
-| bSSs             | `ARRAY OBJECT_PATH` property (read)                          | The list of known BSSs.                                      |
+| bSSs             | `ARRAY OBJECT_PATH` property (read)                          | The list of known Basic Service Sets.                        |
 | link             | `INT32` property (read)                                      | Link quality of the current connection.                      |
 | network          | `OBJECT_PATH` property (read)                                | Currently connected network.<br />Will return `/` if no network is connected. |
 | networks         | `ARRAY OBJECT_PATH` property (read)                          | List of known Networks.                                      |
@@ -655,12 +655,12 @@ rot wifi listen state
 
 | Name              | Specification                             | Description                                                  |
 | ----------------- | ----------------------------------------- | ------------------------------------------------------------ |
-| bssid             | `STRING` property (read)                  |                                                              |
-| ssid              | `STRING` property (read)                  |                                                              |
-| privacy           | `BOOLEAN` property (read)                 |                                                              |
-| frequency         | `UINT16` property (read)                  |                                                              |
-| network           | `OBJECT_PATH` property (read)             |                                                              |
-| key_mgmt          | `ARRAY STRING` property (read)            |                                                              |
+| bssid             | `STRING` property (read)                  | Basic Service Set Identifier                                 |
+| ssid              | `STRING` property (read)                  | Service Set Identifier                                       |
+| privacy           | `BOOLEAN` property (read)                 | Indicates if the BSS supports privacy                        |
+| frequency         | `UINT16` property (read)                  | Frequency n MHz                                              |
+| network           | `OBJECT_PATH` property (read)             | Network for this BSS.<br />`/` if there is no Network.       |
+| key_mgmt          | `ARRAY STRING` property (read)            | Key management suite.                                        |
 | removed           | signal                                    | Signal sent when the BSS is removed from the cache.          |
 | propertiesChanged | signal<br />- (out) `ARRAY{STRING VALUE}` | Signal sent when properties change on the BSS.               |
 | connect           | method<br />- (out) `OBJECT_PATH`         | Attempt to connect to a BSS.<br />Returns the `OBJECT_PATH` for the network.<br />If none exists a new network will be created, assuming a blank password. |
@@ -669,21 +669,21 @@ rot wifi listen state
 
 ### Network
 
-| Name              | Specification | Description |
-| ----------------- | ------------- | ----------- |
-| enabled           |               |             |
-| ssid              |               |             |
-| bSSs              |               |             |
-| password          |               |             |
-| protocol          |               |             |
-| properties        |               |             |
-| stateChanged      |               |             |
-| propertiesChanged |               |             |
-| connected         |               |             |
-| disconnected      |               |             |
-| removed           |               |             |
-| connect           |               |             |
-| remove            |               |             |
+| Name              | Specification                                 | Description                                                  |
+| ----------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| enabled           | `BOOLEAN` property (read/write)               | If this network is enabled or not.<br />If it's not enable wpa_supplicant will not try to connect to it. |
+| ssid              | `STRING` property (read)                      | Service Set Identifier                                       |
+| bSSs              | `ARRAY OBJECT_PATH` property (read)           | Basic Service Sets for this Network.                         |
+| password          | `STRING` property (read/write)                | Password used to connect to this Network.                    |
+| protocol          | `STRING` property (read/write)                | Protocol used to communicate with this network.<br />- `psk`<br />- `eap`<br />- `sae` |
+| properties        | `ARRAY{STRING VARIANT}` property (read)/write | Properties of the configured network.<br />Dictionary contains entries from "network" block of wpa_supplicant configuration file. |
+| stateChanged      | signal<br />- (out) `BOOLEAN`                 | Signal sent when the enabled property changes.               |
+| propertiesChanged | signal<br />- (out) `ARRAY{STRING VARIANT}`   | Signal sent when the properties of the Network change.       |
+| connected         | signal                                        | Signal sent when the device connects to the Network.         |
+| disconnected      | signal                                        | Signal sent when the device disconnects to the Network.      |
+| removed           | signal                                        | Signal sent when the Network is removed.                     |
+| connect           | method                                        | Attempt to connect to the Network.                           |
+| remove            | method                                        | Remove the Network.                                          |
 
 
 
@@ -732,3 +732,4 @@ Properties
 | permissions      | string array | No       | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
 | environment      | string map   | No       | Extra environment variables to set before running the application. |
 | events           | string map   | No       | Custom commands to run on an event.<ul><li>`"resume"`: Run when the application is resumed</li><li>`"pause"`: Run when the application is paused</li><li>`"stop"`: Run when the application is stopped</li></ul> |
+
