@@ -1,0 +1,2 @@
+# Using the Lockscreen (decay)
+If xochitl has a pin set, you will be prompted to import it. If you don't have a pin set, or decide not to import one from xochtil, you will be prompted to create a pin. You may choose to use the device with no pin.
