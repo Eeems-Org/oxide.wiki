@@ -1,6 +1,32 @@
 # Using the CLI Tool (rot)
  - Usage from the command line only, run `rot --help` to see possible options. For more information on possible API values see the [dbus specification files](https://github.com/Eeems/oxide/tree/master/interfaces), the [high level API design](https://gist.github.com/Eeems/728d4ec836b156d880ce521ab50e5d40), or [[Developing Applications for Oxide|Developing-Applications-for-Oxide]]
 
+## Usage
+```shell
+Usage: rot [options] api action
+Oxide settings tool
+
+Options:
+  -h, --help             Displays help on commandline options.
+  --help-all             Displays help including Qt specific options.
+  -v, --version          Displays version information.
+  -o, --object <object>  Object to act on, e.g.
+                         Network:network/94d5caa2d4345ab7be5254dfb9678cd7
+  --once                 Exit on the first signal when listening.
+
+Arguments:
+  api                    wifi
+                         power
+                         apps
+                         system
+                         screen
+                         notification
+  action                 get
+                         set
+                         listen
+                         call
+```
+
 ## Examples of usage
 These examples assume you have `jq` installed.
 
