@@ -27,6 +27,97 @@ Arguments:
                          call
 ```
 
+### Get
+```shell
+rot [options] api get name
+
+Options:
+  -o, --object <object>  Object to act on, e.g.
+                         Network:network/94d5caa2d4345ab7be5254dfb9678cd7
+
+Arguments:
+  api                    wifi
+                         power
+                         apps
+                         system
+                         screen
+                         notification
+  name                   Property to get.
+
+Example:
+
+  rot power get batteryLevel
+```
+
+### Set
+```shell
+rot [options] api set name value
+
+Options:
+  -o, --object <object>  Object to act on, e.g.
+                         Network:network/94d5caa2d4345ab7be5254dfb9678cd7
+
+Arguments:
+  api                    wifi
+                         power
+                         apps
+                         system
+                         screen
+                         notification
+  name                   Property to get.
+  value                  Value to set the property to.
+
+Example:
+
+  rot system set autoSleep 5
+```
+
+### Listen
+```shell
+rot [options] api listen name
+
+Options:
+  -o, --object <object>  Object to act on, e.g.
+                         Network:network/94d5caa2d4345ab7be5254dfb9678cd7
+  --once                 Exit on the first signal when listening.
+
+Arguments:
+  api                    wifi
+                         power
+                         apps
+                         system
+                         screen
+                         notification
+  name                   Signal to listen to.
+
+Example:
+
+  rot --once system leftAction
+```
+
+### Call
+```shell
+rot [options] api call name arguments...
+
+Options:
+  -o, --object <object>  Object to act on, e.g.
+                         Network:network/94d5caa2d4345ab7be5254dfb9678cd7
+
+Arguments:
+  api                    wifi
+                         power
+                         apps
+                         system
+                         screen
+                         notification
+  name                   Signal to listen to.
+  arguments              Arguments to pass to the method using the following format: <QVariant>:<Value>. e.g. QString:Test
+
+Example:
+
+  rot screen call screenshot
+```
+
 ## Examples of usage
 These examples assume you have `jq` installed.
 
