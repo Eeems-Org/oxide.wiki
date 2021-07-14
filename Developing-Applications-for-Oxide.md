@@ -513,9 +513,9 @@ int main(int argc, char* argv[]){
 ```bash
 #!/bin/bash
 rot screen get screenshots \
-	| jq -cr \
+	| jq -cr 'values | join("\n")' \
 	| sed 's|/codes/eeems/oxide1/||' \
-	| xargs -I {} rot --object Screenshot:{} screen call remove
+	| xargs -rI {} rot --object Screenshot:{} screen call remove
 echo "Screenshots removed"
 ```
 
