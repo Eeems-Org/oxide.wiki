@@ -53,7 +53,7 @@ rot power get batteryLevel
 rot power listen batteryLevelChanged
 
 # Take a screenshot
-[ $(rot screen call screenshot | jq -cr) = "/" ] && echo "Screenshot taken" || echo "Screenshot failed"
+[ $(rot screen call screenshot | jq -cr) = "/" ] && echo "Failed to take screenshot!"
 
 # Remove all screenshots
 rot screen get screenshots \
