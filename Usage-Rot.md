@@ -59,7 +59,7 @@ rot power listen batteryLevelChanged
 rot screen get screenshots \
 	| jq -cr \
 	| sed 's|/codes/eeems/oxide1/||' \
-	| xargs -I {} rot --object Screenshot:{} screen call remove
+	| xargs -rI {} rot --object Screenshot:{} screen call remove
 
 # Wait for the leftAction (long press on left button, or swipe from left edge of screen)
 rot --once system listen leftAction
