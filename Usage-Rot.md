@@ -1,2 +1,69 @@
 # Using the CLI Tool (rot)
  - Usage from the command line only, run `rot --help` to see possible options. For more information on possible API values see the [dbus specification files](https://github.com/Eeems/oxide/tree/master/interfaces), the [high level API design](https://gist.github.com/Eeems/728d4ec836b156d880ce521ab50e5d40), or [[Developing Applications for Oxide|Developing-Applications-for-Oxide]]
+
+## Examples of usage
+```bash
+#!/bin/bash
+# Get list of registered applications
+rot apps get applications | jq 'keys'
+
+# Get list of running applications
+rot apps get runningApplications | jq 'keys'
+
+# Get the display name of the current application
+rot apps get currentApplication \
+  | jq -cr | sed 's|/codes/eeems/oxide1/||' \
+  | xargs -I {} rot --object Application:{} apps get displayName \
+  | jq -cr
+
+# Stop an application based on it's registration name
+rot apps get applications \
+  | jq -cr '."codes.eeems.fret"' | sed 's|/codes/eeems/oxide1/||' \
+  | xargs -I {} rot --object Application:{} apps call stop
+
+# Start an application based on it's registration name
+rot apps get applications \
+  | jq -cr '."xochitl"' | sed 's|/codes/eeems/oxide1/||' \
+  | xargs -I {} rot --object Application:{} apps call launch
+
+# Get list of notifications
+rot notification get notifications | jq
+
+# Add a notification
+uuid=$(cat /proc/sys/kernel/random/uuid)
+path=$(rot notification call add \
+        "QString:\"$uuid\"" \
+        'QString:"sample-application"' \
+        'QString:"Hello world!"' \
+        'QString:""' \
+	| jq -cr \
+	| sed 's|/codes/eeems/oxide1/||'
+)
+
+# Display the notification
+rot --object Notification:$path notification call display
+
+# Remove the notification
+rot --object Notification$path notification call remove
+
+# Get current battery percentage
+rot power get batteryLevel
+
+# Output whenever the battery percentage changes
+rot power listen batteryLevelChanged
+
+# Take a screenshot
+[ $(rot screen call screenshot | jq -cr) = "/" ] && echo "Screenshot taken" || echo "Screenshot failed"
+
+# Remove all screenshots
+rot screen get screenshots \
+	| jq -cr \
+	| sed 's|/codes/eeems/oxide1/||' \
+	| xargs -I {} rot --object Screenshot:{} screen call remove
+
+# Wait for the leftAction (long press on left button, or swipe from left edge of screen)
+rot --once system listen leftAction
+
+# Log changes to wifi state
+rot wifi listen state
+```
