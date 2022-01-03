@@ -4,6 +4,7 @@ API
 You can find the DBus API Specification [here](https://gist.github.com/Eeems/728d4ec836b156d880ce521ab50e5d40#file-01-overview-md). While this was the initial specification that was used for development, the actual implementation may not have been completely faithful to it due to technical issues that had to be resolved. You can find the technical DBus specification [https://github.com/Eeems/oxide/tree/master/interfaces](here), and examples of it's consumption in some of the embedded applications (e.g. [fret](https://github.com/Eeems/oxide/tree/master/applications/screenshot-tool))
 
 Further reading:
+
 * https://eeems.website/writing-a-simple-oxide-application/
 * https://dbus.freedesktop.org/doc/dbus-specification.html
 
@@ -12,10 +13,10 @@ Options for interacting with the API
 
 There are a number of options for interacting with the API.
 
-  1. Using the `rot` command line tool.
-  2. Generating classes using the automatic interface xml files.
-  3. Making calls using dbus-send.
-  4. Making D-Bus calls manually in your language of choice.
+    1. Using the `rot` command line tool.
+    2. Generating classes using the automatic interface xml files.
+    3. Making calls using dbus-send.
+    4. Making D-Bus calls manually in your language of choice.
 
 For the purposes of this documentation we will document using `rot` as well as using Qt generated classes.
 
@@ -589,7 +590,8 @@ This API interacts with the wpa_supplicant D-Bus API. You can find more context 
 | ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | state            | `INT32` property (read)                                      | Get the current wifi state.<br />- `0` Unknown<br />- `1` Off<br />- `2` Disconnected<br />- `3` Offline<br />- `4` Online |
 | bSSs             | `ARRAY OBJECT_PATH` property (read)                          | The list of known Basic Service Sets.                        |
-| link             | `INT32` property (read)                                      | Link quality of the current connection.                      |
+| link             | `INT32` property (read)                                      | Link quality of the current connection as a percentage (rM1 only). |
+| rssi             | `INT32` property (read)                                      | Link quality of the current connection in dBm.               |
 | network          | `OBJECT_PATH` property (read)                                | Currently connected network.<br />Will return `/` if no network is connected. |
 | networks         | `ARRAY OBJECT_PATH` property (read)                          | List of known Networks.                                      |
 | scanning         | `BOOLEAN` property (read)                                    | If the device is currently scanning for networks.            |
@@ -734,4 +736,3 @@ Properties
 | permissions      | string array | No       | API permissions to grant this application. Without these, any calls to the API will be refused or return incorrect results.<ul><li>`"permissions"`: Application can modify applications settings/permissions in the Apps API.</li><li>`"apps"`: Apps API access</li><li>`"notification"`: Notification API access</li><li>`"power"`: Power API access</li><li>`"screen"`: Screen API access</li><li>`"system"`: System API access</li><li>`"wifi"`: Wifi API access</li></ul> |
 | environment      | string map   | No       | Extra environment variables to set before running the application. |
 | events           | string map   | No       | Custom commands to run on an event.<ul><li>`"resume"`: Run when the application is resumed</li><li>`"pause"`: Run when the application is paused</li><li>`"stop"`: Run when the application is stopped</li></ul> |
-
