@@ -1,1 +1,1 @@
-# Moved to https://oxide.eeems.codes/documentation/01_usage.html#lockscreen-decay
+Moved to https://oxide.eeems.codes/documentation/01_usage.html#lockscreen-decay
