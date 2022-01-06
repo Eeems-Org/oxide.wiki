@@ -1,2 +1,1 @@
-# Using the Screenshot Tool
-Will automatically start up and wait for right button long presses, at which time it will request a screenshot be taken and stored to `/home/root/screenshots`. It will then execute `/tmp/.screenshot` if it exists. Due to how the reMarkable preserves colour information in the framebuffer used to generate the screenshot, there may be colour in the screenshots that are not visible on the reMarkable itself.
+Moved to https://oxide.eeems.codes/documentation/01_usage.html#screenshot-tool-fret
