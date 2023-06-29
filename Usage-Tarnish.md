@@ -1,1 +1,0 @@
-Moved to https://oxide.eeems.codes/documentation/01_usage.html#background-service-tarnish
