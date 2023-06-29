@@ -1,1 +1,0 @@
-Moved to https://oxide.eeems.codes/documentation/01_usage.html#screenshot-viewer-anxiety
